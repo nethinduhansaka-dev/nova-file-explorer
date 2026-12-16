@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>NOVA EXPLORER needs access to Desktop files so you can browse and manage them.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>NOVA EXPLORER needs access to Documents files so you can browse and manage them.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>NOVA EXPLORER needs access to Downloads files so you can browse and manage them.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>NOVA EXPLORER needs access to removable volumes so you can browse and manage their files.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>NOVA EXPLORER needs access to mounted network volumes so you can browse and manage their files.</string>
+</dict>
+</plist>

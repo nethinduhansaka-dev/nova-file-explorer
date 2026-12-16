@@ -1,0 +1,147 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+html.light {
+  --nova-bg: #d9dce8;
+  --nova-shell: rgba(255, 255, 255, 0.24);
+  --nova-surface: rgba(255, 255, 255, 0.30);
+  --nova-elevated: rgba(243, 246, 250, 0.72);
+  --nova-card-gradient: none;
+  --nova-subcard: rgba(255, 255, 255, 0.56);
+  --nova-pill: rgba(255, 255, 255, 0.42);
+  --nova-pill-active: #ffffff;
+  --nova-sidebar-bg: rgba(155, 166, 182, 0.26);
+  --nova-border: rgba(255, 255, 255, 0.52);
+  --nova-border-strong: rgba(255, 255, 255, 0.78);
+  --nova-text: #1e2430;
+  --nova-text-muted: #5a6577;
+  --nova-accent: #f29900;
+  --nova-accent-2: #5b6cf9;
+  --nova-accent-3: #7c8b85;
+  --nova-amber: #f29900;
+  --nova-indigo: #5b6cf9;
+  --nova-glass-opacity: 0.72;
+  --nova-glass-blur: 24px;
+  --nova-row-height: 40px;
+  --nova-card-pad: 16px;
+  --nova-shadow-shell: 0 24px 60px -16px rgba(31, 41, 55, 0.16), inset 0 1px 0 0 rgba(255, 255, 255, 0.65);
+  --nova-shadow-card: 0 8px 24px -8px rgba(31, 41, 55, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
+  --nova-shadow-pill: 0 4px 14px -2px rgba(15, 23, 42, 0.08);
+}
+
+html.dark {
+  --nova-bg: #07090d;
+  --nova-shell: rgba(10, 12, 17, 0.88);
+  --nova-surface: rgba(14, 17, 24, 0.82);
+  --nova-elevated: rgba(17, 21, 29, 0.90);
+  --nova-card-gradient: radial-gradient(120% 100% at 85% 15%, rgba(22, 78, 70, 0.28) 0%, rgba(16, 20, 28, 0.94) 55%, rgba(56, 28, 112, 0.24) 100%);
+  --nova-subcard: rgba(255, 255, 255, 0.05);
+  --nova-pill: rgba(255, 255, 255, 0.06);
+  --nova-pill-active: rgba(255, 255, 255, 0.12);
+  --nova-sidebar-bg: rgba(16, 19, 27, 0.85);
+  --nova-border: rgba(255, 255, 255, 0.08);
+  --nova-border-strong: rgba(255, 255, 255, 0.18);
+  --nova-text: #f8fafc;
+  --nova-text-muted: #8e96a4;
+  --nova-accent: #7c3aed;
+  --nova-accent-2: #6d28d9;
+  --nova-accent-3: #10b981;
+  --nova-amber: #7c3aed;
+  --nova-indigo: #8b5cf6;
+  --nova-shadow-shell: 0 28px 70px -16px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  --nova-shadow-card: 0 12px 32px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  --nova-shadow-pill: 0 4px 16px -2px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--nova-bg);
+  color: var(--nova-text);
+  font-family: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+/* Reference Glass Surfaces */
+.glass-shell {
+  background-color: var(--nova-shell);
+  backdrop-filter: blur(28px) saturate(135%);
+  -webkit-backdrop-filter: blur(28px) saturate(135%);
+  border: 1px solid var(--nova-border-strong);
+  box-shadow: var(--nova-shadow-shell);
+}
+
+.glass-panel {
+  background-color: var(--nova-surface);
+  backdrop-filter: blur(var(--nova-glass-blur)) saturate(130%);
+  -webkit-backdrop-filter: blur(var(--nova-glass-blur)) saturate(130%);
+  border: 1px solid var(--nova-border);
+  box-shadow: var(--nova-shadow-card);
+}
+
+.glass-card {
+  background-color: var(--nova-elevated);
+  background-image: var(--nova-card-gradient);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  border: 1px solid var(--nova-border);
+  box-shadow: var(--nova-shadow-card);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.glass-card:hover {
+  border-color: var(--nova-border-strong);
+}
+
+.glass-pill-bar {
+  background-color: var(--nova-pill);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  border: 1px solid var(--nova-border);
+  box-shadow: var(--nova-shadow-pill);
+}
+
+.glass-sidebar-pill {
+  background-color: var(--nova-sidebar-bg);
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  border: 1px solid var(--nova-border);
+  box-shadow: var(--nova-shadow-pill);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.42);
+}

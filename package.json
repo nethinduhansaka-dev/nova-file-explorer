@@ -1,0 +1,44 @@
+{
+  "name": "nova-explorer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "tauri": "tauri",
+    "dev:windows": "tauri dev --config src-tauri/tauri.windows.conf.json",
+    "build:windows": "tauri build --bundles nsis --target x86_64-pc-windows-msvc --config src-tauri/tauri.windows.conf.json",
+    "test:installer:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-windows-installer.ps1",
+    "build:macos": "tauri build --bundles dmg --target universal-apple-darwin",
+    "stage:windows": "node scripts/stage-release.mjs windows",
+    "stage:macos": "node scripts/stage-release.mjs macos"
+  },
+  "dependencies": {
+    "@tanstack/react-virtual": "^3.13.23",
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-opener": "^2",
+    "framer-motion": "^12.38.0",
+    "lucide-react": "^1.19.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.2",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "jsdom": "^25.0.1",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
+    "typescript": "~6.0.3",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.8"
+  }
+}
