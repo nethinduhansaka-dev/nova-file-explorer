@@ -269,6 +269,67 @@ export interface OllamaClassificationResult {
   warnings: string[];
 }
 
+export type FileMoveActionType = "move_and_rename" | "move" | "rename" | "skip";
+
+export interface ScannedFileEntry {
+  name: string;
+  path: string;
+  relativePath: string;
+  extension: string;
+  size: number;
+  parentRelativeFolder: string;
+}
+
+export interface DirectoryTreeScanResult {
+  rootPath: string;
+  files: ScannedFileEntry[];
+  folders: string[];
+  skippedFolders: string[];
+  truncated: boolean;
+}
+
+export interface FileMovePlan {
+  originalPath: string;
+  targetRelativeFolder: string;
+  suggestedFileName: string;
+  category: string;
+  confidence: number;
+  reason: string;
+  actionType: FileMoveActionType;
+}
+
+export interface AiReorgPlanResult {
+  model: string;
+  plans: FileMovePlan[];
+  warnings: string[];
+}
+
+export interface OrganizerChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface OrganizerChatResponse {
+  reply: string;
+  updatedPlan: FileMovePlan[] | null;
+  warnings: string[];
+}
+
+export interface AiReorgExecutionResult {
+  batchId: string;
+  moved: number;
+  renamed: number;
+  skipped: number;
+  failed: string[];
+}
+
+export interface AiReorgUndoResult {
+  batchId: string;
+  restored: number;
+  skipped: number;
+  failed: string[];
+}
+
 export interface DuplicateGroup {
   hash: string;
   sizeBytes: number;

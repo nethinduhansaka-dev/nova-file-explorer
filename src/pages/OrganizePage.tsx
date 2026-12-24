@@ -18,6 +18,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { AiWorkspaceReorganizer } from "../components/organize/AiWorkspaceReorganizer";
 import { FolderPickerModal } from "../components/modals/FolderPickerModal";
 import { useExplorerStore } from "../store/useExplorerStore";
 import { isTauriRuntime, normalizeError, tauriClient } from "../services/tauriClient";
@@ -656,6 +657,15 @@ export const OrganizePage: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Dedicated AI Workspace Reorganizer Section */}
+      <AiWorkspaceReorganizer
+        defaultRootPath={downloadsPath}
+        knownFolders={dashboard?.knownFolders ?? []}
+        drives={dashboard?.drives ?? []}
+        ollamaStatus={ollamaStatus}
+        onAfterApplyOrUndo={loadRulesAndHistory}
+      />
 
       {/* Rule Builder */}
       <form

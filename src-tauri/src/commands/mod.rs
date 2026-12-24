@@ -1,6 +1,11 @@
 pub mod ollama;
+pub mod reorganizer;
 pub use ollama::{
     FileClassification, FileMetadataInput, OllamaClassificationResult, OllamaStatus,
+};
+pub use reorganizer::{
+    AiReorgExecutionResult, AiReorgPlanResult, AiReorgUndoResult, DirectoryTreeScanResult,
+    FileMovePlan, OrganizerChatMessage, OrganizerChatResponse, ScannedFileEntry,
 };
 
 use std::sync::Arc;

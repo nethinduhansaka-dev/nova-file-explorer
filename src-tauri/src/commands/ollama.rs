@@ -5,14 +5,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{NovaError, NovaResult};
 
-const OLLAMA_BASE_URL: &str = "http://localhost:11434";
-const DEFAULT_MODEL: &str = "qwen3:8b";
-const DEFAULT_BATCH_SIZE: usize = 5;
-const MAX_BATCH_SIZE: usize = 25;
+pub(crate) const OLLAMA_BASE_URL: &str = "http://localhost:11434";
+pub(crate) const DEFAULT_MODEL: &str = "qwen3:8b";
+pub(crate) const DEFAULT_BATCH_SIZE: usize = 5;
+pub(crate) const MAX_BATCH_SIZE: usize = 25;
 const STATUS_TIMEOUT_SECS: u64 = 5;
-const CHAT_TIMEOUT_SECS: u64 = 120;
-const SLOW_BATCH_WARN_SECS: u64 = 45;
-const DEFAULT_NUM_PREDICT: u32 = 4096;
+pub(crate) const CHAT_TIMEOUT_SECS: u64 = 120;
+pub(crate) const SLOW_BATCH_WARN_SECS: u64 = 45;
+pub(crate) const DEFAULT_NUM_PREDICT: u32 = 4096;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -66,30 +66,30 @@ struct OllamaModelTag {
 }
 
 #[derive(Debug, Serialize)]
-struct OllamaChatRequest {
-    model: String,
-    messages: Vec<OllamaMessage>,
-    stream: bool,
-    think: bool,
-    format: &'static str,
-    options: OllamaOptions,
+pub(crate) struct OllamaChatRequest {
+    pub(crate) model: String,
+    pub(crate) messages: Vec<OllamaMessage>,
+    pub(crate) stream: bool,
+    pub(crate) think: bool,
+    pub(crate) format: &'static str,
+    pub(crate) options: OllamaOptions,
 }
 
 #[derive(Debug, Serialize)]
-struct OllamaOptions {
-    temperature: f32,
-    num_predict: u32,
+pub(crate) struct OllamaOptions {
+    pub(crate) temperature: f32,
+    pub(crate) num_predict: u32,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-struct OllamaMessage {
-    role: String,
-    content: String,
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub(crate) struct OllamaMessage {
+    pub(crate) role: String,
+    pub(crate) content: String,
 }
 
 #[derive(Debug, Deserialize)]
-struct OllamaChatResponse {
-    message: OllamaMessage,
+pub(crate) struct OllamaChatResponse {
+    pub(crate) message: OllamaMessage,
 }
 
 #[derive(Debug, Deserialize)]
@@ -138,7 +138,7 @@ fn default_confidence() -> f32 {
     0.5
 }
 
-fn build_http_client(timeout_secs: u64) -> Result<Client, NovaError> {
+pub(crate) fn build_http_client(timeout_secs: u64) -> Result<Client, NovaError> {
     Client::builder()
         .timeout(Duration::from_secs(timeout_secs))
         .build()
@@ -153,7 +153,7 @@ fn is_model_present(available_models: &[String], target_model: &str) -> bool {
     })
 }
 
-fn strip_think_tags(raw: &str) -> &str {
+pub(crate) fn strip_think_tags(raw: &str) -> &str {
     let trimmed = raw.trim();
     if let Some(end_idx) = trimmed.rfind("</think>") {
         trimmed[end_idx + "</think>".len()..].trim()
@@ -162,7 +162,7 @@ fn strip_think_tags(raw: &str) -> &str {
     }
 }
 
-fn sanitize_relative_folder(folder: &str, fallback_category: &str) -> String {
+pub(crate) fn sanitize_relative_folder(folder: &str, fallback_category: &str) -> String {
     let normalized = folder.replace('\\', "/");
     let parts: Vec<String> = normalized
         .split('/')
@@ -202,7 +202,7 @@ fn extract_extension(path: &str) -> Option<String> {
     Some(ext.to_ascii_lowercase())
 }
 
-fn sanitize_suggested_file_name(raw: Option<&str>, original_path: &str) -> Option<String> {
+pub(crate) fn sanitize_suggested_file_name(raw: Option<&str>, original_path: &str) -> Option<String> {
     let candidate = raw?.trim();
     if candidate.is_empty() {
         return None;

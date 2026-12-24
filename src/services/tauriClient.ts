@@ -2,15 +2,20 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type {
+  AiReorgExecutionResult,
+  AiReorgPlanResult,
+  AiReorgUndoResult,
   AppSettings,
   ConflictPolicy,
   DashboardData,
   DirectoryListing,
+  DirectoryTreeScanResult,
   DriveInfo,
   DuplicateScanResult,
   EntryProperties,
   FileEntry,
   FileMetadataInput,
+  FileMovePlan,
   KnownFolder,
   OllamaClassificationResult,
   OllamaStatus,
@@ -20,7 +25,10 @@ import type {
   OrganizationExecutionSummary,
   OrganizationPreviewItem,
   OrganizationRule,
+  OrganizerChatMessage,
+  OrganizerChatResponse,
   PinnedFolder,
+  ScannedFileEntry,
   SearchQuery,
   SearchResult,
   StorageAnalysisResult,
@@ -177,6 +185,64 @@ export const tauriClient = {
       batchSize,
       includeSubfolders,
     });
+  },
+
+  async scanDirectoryTree(
+    rootPath: string,
+    maxDepth?: number,
+    excludedFolders?: string[]
+  ): Promise<DirectoryTreeScanResult> {
+    return invoke<DirectoryTreeScanResult>("scan_directory_tree", {
+      rootPath,
+      maxDepth,
+      excludedFolders,
+    });
+  },
+
+  async planAiReorganization(params: {
+    rootPath: string;
+    files: ScannedFileEntry[];
+    userInstruction?: string;
+    renameFiles: boolean;
+    createSubfolders: boolean;
+    skipOrganized: boolean;
+    model?: string;
+    batchSize?: number;
+  }): Promise<AiReorgPlanResult> {
+    return invoke<AiReorgPlanResult>("plan_ai_reorganization", params);
+  },
+
+  async chatWithOrganizerAi(params: {
+    rootPath: string;
+    messages: OrganizerChatMessage[];
+    files: ScannedFileEntry[];
+    currentPlan: FileMovePlan[];
+    userMessage: string;
+    renameFiles: boolean;
+    createSubfolders: boolean;
+    model?: string;
+  }): Promise<OrganizerChatResponse> {
+    return invoke<OrganizerChatResponse>("chat_with_organizer_ai", params);
+  },
+
+  async applyAiReorganization(
+    rootPath: string,
+    plans: FileMovePlan[],
+    conflictPolicy: ConflictPolicy
+  ): Promise<AiReorgExecutionResult> {
+    return invoke<AiReorgExecutionResult>("apply_ai_reorganization", {
+      rootPath,
+      plans,
+      conflictPolicy,
+    });
+  },
+
+  async undoLastAiReorganization(): Promise<AiReorgUndoResult> {
+    return invoke<AiReorgUndoResult>("undo_last_ai_reorganization");
+  },
+
+  async getUndoableAiReorgCount(): Promise<number> {
+    return invoke<number>("get_undoable_ai_reorg_count");
   },
 
   async scanDuplicates(

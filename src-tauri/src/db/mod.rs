@@ -130,10 +130,20 @@ impl Database {
                 executed_at INTEGER NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS ai_reorg_moves (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                batch_id TEXT NOT NULL,
+                original_path TEXT NOT NULL,
+                new_path TEXT NOT NULL,
+                executed_at INTEGER NOT NULL,
+                undone INTEGER NOT NULL DEFAULT 0
+            );
+
             CREATE INDEX IF NOT EXISTS idx_recent_files_accessed ON recent_files(accessed_at DESC);
             CREATE INDEX IF NOT EXISTS idx_file_index_name ON file_index(name);
             CREATE INDEX IF NOT EXISTS idx_file_index_ext ON file_index(extension);
             CREATE INDEX IF NOT EXISTS idx_op_history_time ON operation_history(executed_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_ai_reorg_batch ON ai_reorg_moves(batch_id, executed_at DESC);
             "#,
         )?;
         Ok(())
@@ -304,6 +314,66 @@ impl Database {
             result.push(item?);
         }
         Ok(result)
+    }
+
+    pub fn record_ai_reorg_batch(
+        &self,
+        batch_id: &str,
+        moves: &[(String, String)],
+    ) -> Result<(), NovaError> {
+        if moves.is_empty() {
+            return Ok(());
+        }
+        let now = chrono::Utc::now().timestamp();
+        let conn = self.conn.lock().expect("database mutex poisoned");
+        let mut stmt = conn.prepare(
+            "INSERT INTO ai_reorg_moves (batch_id, original_path, new_path, executed_at, undone)
+             VALUES (?1, ?2, ?3, ?4, 0)",
+        )?;
+        for (orig, new_p) in moves {
+            stmt.execute(params![batch_id, orig, new_p, now])?;
+        }
+        Ok(())
+    }
+
+    pub fn get_latest_ai_reorg_batch(
+        &self,
+    ) -> Result<Option<(String, Vec<(String, String)>)>, NovaError> {
+        let conn = self.conn.lock().expect("database mutex poisoned");
+        let latest_batch: Option<String> = match conn.query_row(
+            "SELECT batch_id FROM ai_reorg_moves WHERE undone = 0 ORDER BY executed_at DESC, id DESC LIMIT 1",
+            [],
+            |row| row.get(0),
+        ) {
+            Ok(id) => Some(id),
+            Err(rusqlite::Error::QueryReturnedNoRows) => None,
+            Err(e) => return Err(e.into()),
+        };
+
+        let Some(batch_id) = latest_batch else {
+            return Ok(None);
+        };
+
+        let mut stmt = conn.prepare(
+            "SELECT original_path, new_path FROM ai_reorg_moves WHERE batch_id = ?1 AND undone = 0 ORDER BY id DESC",
+        )?;
+        let rows = stmt.query_map(params![&batch_id], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?;
+        let mut moves = Vec::new();
+        for item in rows {
+            moves.push(item?);
+        }
+        Ok(Some((batch_id, moves)))
+    }
+
+    pub fn mark_ai_reorg_batch_undone(&self, batch_id: &str) -> Result<(), NovaError> {
+        let conn = self.conn.lock().expect("database mutex poisoned");
+        conn.execute(
+            "UPDATE ai_reorg_moves SET undone = 1 WHERE batch_id = ?1",
+            params![batch_id],
+        )?;
+        Ok(())
     }
 }
 
