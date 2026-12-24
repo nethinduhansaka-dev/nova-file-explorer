@@ -238,6 +238,37 @@ export interface OperationHistoryItem {
   executedAt: number;
 }
 
+export interface OllamaStatus {
+  connected: boolean;
+  modelAvailable: boolean;
+  model: string;
+  availableModels: string[];
+  message: string;
+}
+
+export interface FileMetadataInput {
+  name: string;
+  extension: string;
+  path: string;
+  size: number;
+  snippet?: string | null;
+}
+
+export interface FileClassification {
+  originalPath: string;
+  suggestedCategory: string;
+  suggestedFolder: string;
+  suggestedFileName?: string | null;
+  confidence: number;
+  reason: string;
+}
+
+export interface OllamaClassificationResult {
+  model: string;
+  classifications: FileClassification[];
+  warnings: string[];
+}
+
 export interface DuplicateGroup {
   hash: string;
   sizeBytes: number;

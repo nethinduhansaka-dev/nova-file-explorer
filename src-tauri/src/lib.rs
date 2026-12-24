@@ -49,6 +49,8 @@ pub fn run() {
             commands::create_organization_rule,
             commands::delete_organization_rule,
             commands::list_operation_history,
+            commands::ollama::check_ollama_status,
+            commands::ollama::classify_files_with_ollama,
             commands::scan_duplicates,
             commands::analyze_storage,
             commands::get_dashboard_data,

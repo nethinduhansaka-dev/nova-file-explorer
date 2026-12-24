@@ -1,3 +1,8 @@
+pub mod ollama;
+pub use ollama::{
+    FileClassification, FileMetadataInput, OllamaClassificationResult, OllamaStatus,
+};
+
 use std::sync::Arc;
 use tauri::{AppHandle, State};
 

@@ -10,7 +10,10 @@ import type {
   DuplicateScanResult,
   EntryProperties,
   FileEntry,
+  FileMetadataInput,
   KnownFolder,
+  OllamaClassificationResult,
+  OllamaStatus,
   OperationHistoryItem,
   OperationProgress,
   OperationResult,
@@ -156,6 +159,24 @@ export const tauriClient = {
 
   async listOperationHistory(limit = 50): Promise<OperationHistoryItem[]> {
     return invoke<OperationHistoryItem[]>("list_operation_history", { limit });
+  },
+
+  async checkOllamaStatus(model?: string): Promise<OllamaStatus> {
+    return invoke<OllamaStatus>("check_ollama_status", { model });
+  },
+
+  async classifyFilesWithOllama(
+    files: FileMetadataInput[],
+    model?: string,
+    batchSize?: number,
+    includeSubfolders?: boolean
+  ): Promise<OllamaClassificationResult> {
+    return invoke<OllamaClassificationResult>("classify_files_with_ollama", {
+      files,
+      model,
+      batchSize,
+      includeSubfolders,
+    });
   },
 
   async scanDuplicates(
