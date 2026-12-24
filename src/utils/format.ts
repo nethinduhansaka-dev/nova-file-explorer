@@ -85,3 +85,14 @@ export function getFolderNameFromPath(fullPath: string): string {
   const parts = cleaned.split(/[\\/]/);
   return parts[parts.length - 1] || cleaned;
 }
+
+export function compactDisplayPath(fullPath: string, tailSegments = 2): string {
+  if (!fullPath) return "";
+  const isWindows = /^[A-Za-z]:/.test(fullPath) || fullPath.includes("\\");
+  const sep = isWindows ? "\\" : "/";
+  const parts = fullPath.split(/[\\/]+/).filter(Boolean);
+  if (parts.length <= tailSegments) {
+    return fullPath;
+  }
+  return parts.slice(-tailSegments).join(sep);
+}
