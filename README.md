@@ -1,231 +1,212 @@
 <div align="center">
 
-<!-- Replace with your logo: <img src="docs/assets/logo.png" width="120" alt="Nova Explorer logo" /> -->
+# Nova Explorer
 
-# 🚀 Nova Explorer
+### Your files, fast and beautiful. Your AI, local and private with `qwen3:8b` on Ollama.
 
-### A modern desktop file explorer for a cleaner, faster, and more intuitive way to manage your files.
+**Turn a messy folder into a plan you can see, edit and approve.**<br>
+No cloud AI account. Works offline once the model is downloaded.
 
-<br />
+[![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app/)
+[![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![React](https://img.shields.io/badge/React-19.3.1-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.19-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Ollama](https://img.shields.io/badge/Ollama-qwen3%3A8b-111111)](https://ollama.com/)
+[![Windows](https://img.shields.io/badge/Windows-x64-0078D4)](#try-it-in-60-seconds)
+[![macOS](https://img.shields.io/badge/macOS-universal-111111?logo=apple&logoColor=white)](#try-it-in-60-seconds)
+[![License](https://img.shields.io/badge/license-pending-lightgrey)](#license)
 
-[![Release](https://img.shields.io/github/v/release/nethinduhansaka-dev/nova-file-explorer?style=for-the-badge&color=6C5CE7)](https://github.com/nethinduhansaka-dev/nova-file-explorer/releases)
-[![License](https://img.shields.io/github/license/nethinduhansaka-dev/nova-file-explorer?style=for-the-badge&color=00B894)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/nethinduhansaka-dev/nova-file-explorer?style=for-the-badge&color=FDCB6E)](https://github.com/nethinduhansaka-dev/nova-file-explorer/stargazers)
-[![Issues](https://img.shields.io/github/issues/nethinduhansaka-dev/nova-file-explorer?style=for-the-badge&color=FF7675)](https://github.com/nethinduhansaka-dev/nova-file-explorer/issues)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-0984E3?style=for-the-badge)](#-contributing)
-
-![Tauri](https://img.shields.io/badge/Tauri-24C8DB?style=flat-square&logo=tauri&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
-![Rust](https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white)
-
-[**Download**](#-download) · [**Features**](#-features) · [**Development**](#-development-setup) · [**Contributing**](#-contributing) · [**Report a Bug**](https://github.com/YOUR_USERNAME/nova-explorer/issues)
-
-</div>
-
----
-
-## 📖 About
-
-**Nova Explorer** is an open-source desktop application that rethinks how you browse and manage files. Built with a clean interface and a strong focus on usability, it makes everyday file management simpler, faster, and more enjoyable.
-
----
-
-## ✨ Features
-
-| | Feature | Description |
-|---|---|---|
-| 🎨 | **Modern Interface** | A clean, intuitive desktop experience. |
-| 🖥️ | **Cross-Platform** | Designed for Windows and macOS. |
-| ⚡ | **Fast Navigation** | Move through folders and files with ease. |
-| 🔍 | **Quick Search** | Find files and folders conveniently. |
-| 🌊 | **Smooth Animations** | Fluid transitions and interactions. |
-| 🌗 | **Modern Themes** | A customizable visual experience. |
-| 📦 | **Native Performance** | A lightweight native app powered by Tauri. |
-
-> [!NOTE]
-> Features may vary depending on the current development version.
-
----
-
-## 📸 Screenshots
-
-<div align="center">
-
-<img src="docs/screenshots/main-window.png" alt="Nova Explorer main window" width="90%" />
-
-<br /><br />
+[**Why Nova?**](#why-nova-explorer) • [**All Features**](#complete-feature-breakdown) • [**AI Reorganizer**](#ai-workspace-reorganizer) • [**Quick Start**](#try-it-in-60-seconds) • [**Architecture**](#tech-stack--project-architecture)
 
 <table>
   <tr>
-    <td align="center"><b>Dark Theme</b><br /><img src="docs/screenshots/dark-theme.png" alt="Nova Explorer dark theme" /></td>
-    <td align="center"><b>Light Theme</b><br /><img src="docs/screenshots/light-theme.png" alt="Nova Explorer light theme" /></td>
+    <td align="center"><strong>Dark Mode</strong><br><img src="docs/screenshots/dark-theme.png" alt="Nova Explorer dark mode" width="420"></td>
+    <td align="center"><strong>Light Mode</strong><br><img src="docs/screenshots/light-theme.png" alt="Nova Explorer light mode" width="420"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Dashboard</strong><br><img src="docs/screenshots/main-window.png" alt="Nova Explorer dashboard" width="420"></td>
+    <td align="center"><strong>AI Workspace Reorganizer</strong><br><sub>Screenshot coming soon</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><strong>AI Chat Mode</strong><br><sub>Screenshot coming soon</sub></td>
   </tr>
 </table>
 
 </div>
 
----
+## Why Nova Explorer?
 
-## 📥 Download
+A native file manager and a local AI organizer in one app. These are typical trade-offs; individual products vary.
 
-Grab the latest installer from the [**Releases page**](https://github.com/nethinduhansaka-dev/nova-file-explorer/releases/latest).
+| | Traditional File Managers | Cloud AI Organizers | **Nova Explorer** |
+|---|---|---|---|
+| **Performance** | Familiar native browsing | Depends on network | ⚡ Native Rust file operations |
+| **Privacy** | Files stay local | May send file data out | 🔒 Local AI that reads metadata, not contents |
+| **Installer size** | Built into the OS | Varies | 📦 Tauri app; AI model installed separately |
+| **AI renaming & chat** | Usually none | Varies | 🤖 Editable local plans with chat |
+| **Undo safety** | Varies | Varies | ↩️ Preview first; undo for Reorganizer moves |
+| **UI / UX** | Platform-dependent | Product-dependent | ✨ Glass dark mode, high-contrast light mode |
 
-| Platform | Architecture | Installer |
-|---|---|---|
-| 🪟 Windows | x64 | `.msi` / `.exe` |
-| 🍎 macOS | Apple Silicon | `.dmg` |
-| 🍎 macOS | Intel | `.dmg` |
+## Complete Feature Breakdown
 
-<details>
-<summary><b>🪟 Windows installation</b></summary>
+### AI Workspace Reorganizer
 
-<br />
+**Say how you want it. See the plan. Then decide.** Find it under **Smart Organize → AI Organize**.
 
-1. Download the `.msi` or `.exe` installer from Releases.
-2. Run the installer and follow the on-screen instructions.
-3. Launch **Nova Explorer** from the Start menu.
+- 🚀 **Quick Reorganize:** pick a goal, add an optional instruction and generate a plan.
+- 💬 **AI Chat:** refine the preview in plain language. It currently sends the model only 40 files and 40 plan entries, so larger plans may lose entries.
+- ✏️ **Edit everything:** change folders and filenames inline, filter high-confidence picks and apply only what you select.
+- 🗂️ **Rename and restructure:** allow or block renaming, subfolder creation and skipping organized files.
+- 🔎 **Flexible scans:** top level, two levels or recursive, capped at 500 files and 12 levels. Symbolic links are skipped.
+- 🔒 **Metadata only:** names, extensions, paths and sizes go to Ollama on `localhost`. Document contents are not read.
+- ⚙️ **Built to stay responsive:** batches of five, `think: false` and a non-blocking progress indicator.
+- 🪶 **No sidecar:** no Python runtime or bundled AI service. An Ollama status check is built in.
 
-</details>
+### Safety & Reliability
 
-<details>
-<summary><b>🍎 macOS installation</b></summary>
+- 👀 **Dry-run previews** for AI plans and custom rules.
+- ⚖️ **Conflict choices:** Skip, Rename (keep both) or Overwrite. ⚠️ Overwrite permanently removes the existing item, and Undo cannot restore it.
+- ↩️ **Undo Last Run:** reverses the latest Workspace Reorganizer batch. It does not cover AI file classification or ordinary copy, move and delete.
+- 🛡️ **Protected folders:** Reorganizer scans skip `$RECYCLE.BIN`, `System Volume Information`, `Windows`, `Program Files`, `Program Files (x86)`, `AppData`, `node_modules`, `.git`, `SteamLibrary`, `target`, `venv` and `.venv`. The list is editable and does not restrict custom rules or manual actions.
+- 🧭 **Path validation:** traversal segments and null bytes are rejected, and new names are checked, including Windows reserved names.
+- 🚚 **Cross-drive moves:** copy then remove, with a byte-size check for single files.
+- 🧹 **Tidy results:** the Reorganizer removes folders it leaves empty, never the selected root.
+- 🗄️ **SQLite history:** records Reorganizer moves and custom-rule runs made with subfolders off and conflicts set to Skip. The database also holds settings, pins, saved rules and undo batches.
 
-<br />
+### Custom Rule Engine
 
-1. Download the `.dmg` that matches your Mac (Apple Silicon or Intel).
-2. Open the disk image and drag **Nova Explorer** into your Applications folder.
-3. Launch the app from Applications.
+- 🧩 **Rule builder:** name, source, destination and extensions.
+- ⚡ **Quick presets:** documents, images, video, audio, archives and code.
+- 🔁 **Recursive scanning:** optional, up to 200 folders.
+- 💾 **Saved rules:** load, edit and delete.
+- 🤖 **AI file classification:** editable names, confidence filtering and confirm-before-move.
 
-> [!WARNING]
-> If the app is not yet signed and notarized, macOS Gatekeeper may show a warning on first launch.
+### Core File Manager, Dashboard & Tools
 
-</details>
-
----
-
-## 🛠️ Tech Stack
-
-| Technology | Purpose |
+| Area | What you get |
 |---|---|
-| [React](https://react.dev/) | User interface |
-| [Vite](https://vitejs.dev/) | Frontend development and bundling |
-| [Tailwind CSS](https://tailwindcss.com/) | UI styling |
-| [Tauri](https://tauri.app/) | Native desktop application framework |
-| [JavaScript / TypeScript](https://www.typescriptlang.org/) | Application development |
+| 🏠 **Dashboard** | Drives and capacity, known-folder summaries, category activity and recently modified files |
+| 📁 **Browser** | Grid, list and details views; sorting, filtering, hidden files; TanStack virtualization in details view |
+| ✂️ **File actions** | Create, open, copy, cut, paste, drag-and-drop, rename, trash or permanent delete, properties |
+| ⌨️ **Navigation** | Tabs, breadcrumbs, history, pinned folders, multi-select, `Ctrl/Cmd+A/C/X/V`, `F2`, `Delete` |
+| 🔍 **Search** | `Ctrl/Cmd+K` filters the current folder; advanced search covers name, extension, category and size |
+| 👯 **Duplicates** | Size, partial hash, then full SHA-256; you choose what to remove |
+| 📊 **Storage analyzer** | Totals, category breakdown, largest files and folders, with cancellation |
+| 🖥️ **Native integration** | Open with default app, reveal in file manager, drive and known-folder detection |
 
----
+### Modern UI/UX & Installers
 
-## 💻 Development Setup
+- 🌗 Light, dark and system themes, four accent palettes, adjustable glass opacity and density.
+- ✨ Glassmorphism, Lucide icons, Framer Motion in the organizer, Zustand state.
+- 📦 Windows x64 NSIS installer (per-user) and universal macOS DMG (macOS 11+).
 
-Want to explore the code or contribute? Get up and running in a few steps.
+## Try It in 60 Seconds
 
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) and [npm](https://www.npmjs.com/)
-- [Rust](https://www.rust-lang.org/tools/install)
-- [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your operating system
-
-### Quick start
+**Prerequisites:** Node.js (CI uses 24), Rust stable, and [Ollama](https://ollama.com/) for AI features. Windows also needs MSVC C++ Build Tools and the Windows SDK; macOS needs Xcode Command Line Tools. Downloads and the first compile take longer than 60 seconds.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/nethinduhansaka-dev/nova-file-explorer.git
+cd nova-file-explorer
 
-# 2. Enter the project directory
-cd nova-explorer
-
-# 3. Install dependencies
-npm install
-
-# 4. Start the app in development mode
-npm run tauri dev
+ollama pull qwen3:8b                  # 1. Pull the model
+npm install && npm run tauri dev      # 2. Install and launch
 ```
-
----
-
-## 🏗️ Building
-
-Create a production build for your platform:
 
 ```bash
-# Windows – MSI installer
-npm run tauri build -- --bundles msi
-
-# Windows – NSIS (.exe) installer
-npm run tauri build -- --bundles nsis
-
-# macOS – DMG installer
-npm run tauri build -- --bundles dmg
+npm run tauri build                   # 3. Build an installer for this OS
+npm run test                          # 4. Frontend tests
+cargo test --manifest-path src-tauri/Cargo.toml --lib
 ```
 
-> [!IMPORTANT]
-> Installers must be built on their target platform: Windows installers on Windows, macOS installers on macOS. To produce both, use separate machines or a CI/CD workflow such as GitHub Actions.
+Platform builds: `npm run build:windows` or `npm run build:macos`.
 
----
+## Tech Stack & Project Architecture
 
-## 📁 Project Structure
+Versions are those locked in `package-lock.json` and `Cargo.lock`.
+
+| Layer | Technology |
+|---|---|
+| Desktop | Tauri 2.13.1, Rust edition 2024, tauri-build 2.8.1 |
+| Frontend | React 19.3.1, TypeScript 6.0.3, Vite 5.4.21, Tailwind CSS 3.4.19 |
+| Bridge | `@tauri-apps/api` 2.13.0, opener plugin 2.7.3, Tauri CLI 2.13.1 |
+| UI | Framer Motion 12.43.0, Lucide React 1.92.0, Zustand 5.1.0, TanStack Virtual 3.15.0 |
+| Backend | rusqlite 0.32.1, Tokio 1.54.2, reqwest 0.12.28, Serde 1.0.230, serde_json 1.0.157, thiserror 2.0.21 |
+| Platform | sysinfo 0.33.1, dirs 6.0.0, trash 5.4.2, sha2 0.10.9, uuid 1.29.3 |
+| Tests | Vitest 2.1.9, Testing Library React 16.3.3, jsdom 25.0.1 |
+
+### Useful npm scripts
+
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Start the Vite frontend only |
+| `npm run build` | Type-check and build the frontend |
+| `npm run preview` | Preview the built frontend |
+| `npm run test` | Run Vitest tests |
+| `npm run tauri dev` | Launch the desktop app in development |
+| `npm run tauri build` | Build the desktop app and installer |
+| `npm run dev:windows` | Launch with the Windows window configuration |
+| `npm run build:windows` | Build the Windows x64 NSIS installer |
+| `npm run test:installer:windows` | Run the Windows installer smoke test |
+| `npm run build:macos` | Build the universal macOS DMG |
+| `npm run stage:windows` | Stage the latest Windows installer for release |
+| `npm run stage:macos` | Stage the latest macOS installer for release |
+
+### Source layout
 
 ```text
-nova-explorer/
-├── src/              # Frontend source code
-├── src-tauri/        # Tauri (Rust) application source
-├── public/           # Static assets
-├── package.json      # Project dependencies and scripts
-├── vite.config.js    # Vite configuration
-└── README.md         # Project documentation
+src/
+├── App.tsx
+├── components/
+│   ├── common/                 # File icons
+│   ├── glass/                  # Panels, cards, buttons, search, storage cards
+│   ├── layout/                 # Title bar, navigation, sidebar, tabs, status, progress
+│   ├── modals/                 # Folder picker and file-operation dialogs
+│   └── organize/               # AI Workspace Reorganizer UI
+├── pages/                      # Dashboard, browser, search, organize, duplicates,
+│                               # storage analyzer, settings
+├── services/tauriClient.ts     # Typed invoke/event client
+├── store/                      # Explorer and theme Zustand stores
+├── test/                       # Vitest / Testing Library tests
+├── types/filesystem.ts         # Shared data contracts
+└── utils/                      # Formatting and platform helpers
+
+src-tauri/src/
+├── commands/                   # Tauri commands, Ollama, AI reorganization
+├── db/mod.rs                   # SQLite schema and persistence
+├── fs/                         # Analyzer, browser, drives, duplicates,
+│                               # known folders, operations, organizer, search
+├── security/path_validator.rs  # Path and entry-name validation
+├── windows/shell.rs            # Native open, reveal and properties
+├── error.rs                    # Structured errors
+├── lib.rs                      # Tauri setup and command registration
+└── main.rs                     # Desktop entry point
 ```
 
-<sub>The structure above is illustrative; adjust it to match the actual repository.</sub>
+## Roadmap
 
----
+- [x] Windows and macOS desktop app with installer workflows
+- [x] File browsing and operations
+- [x] Local AI planning, chat and Reorganizer undo
+- [x] Saved rules, duplicate detection and storage analysis
+- [ ] Keep every plan entry when chatting about more than 40 files
+- [ ] Extend undo and history to all organization moves
+- [ ] Finish Favorites and Recent views (now in navigation, not yet full listings)
+- [ ] Add network discovery and tags (now placeholders)
+- [ ] Persistent indexed global search
+- [ ] Configurable dashboard cards
+- [ ] Reorganizer and AI Chat screenshots
 
-## 🤝 Contributing
+## Contributing
 
-Contributions of all kinds are welcome, from bug fixes to new ideas.
+Issues and pull requests are welcome. Keep changes focused, run the tests above, and run `npm run build` for frontend changes.
 
-1. **Fork** the repository.
-2. **Create** a feature branch: `git checkout -b feature/amazing-feature`
-3. **Commit** your changes: `git commit -m "Add amazing feature"`
-4. **Test** your changes thoroughly.
-5. **Push** to your branch: `git push origin feature/amazing-feature`
-6. **Open** a Pull Request.
+## License
 
----
-
-## 🐛 Bug Reports & Feature Requests
-
-Found a bug or have an idea? [Open an issue](https://github.com/nethinduhansaka-dev/nova-file-explorer/issues/new) and include:
-
-- A clear description of the problem or idea
-- Steps to reproduce (for bugs)
-- Your operating system and version
-- Screenshots or error messages, if applicable
-
----
-
-## 📄 License
-
-Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
-
-<sub>If you choose a different license, update this section and the license badge at the top.</sub>
-
----
-
-## ⭐ Support the Project
-
-If Nova Explorer is useful to you:
-
-- ⭐ **Star** the repository
-- 🐞 **Report** bugs and suggest improvements
-- 📣 **Share** the project with others
-- 🛠️ **Contribute** to its development
+**MIT placeholder, not yet a license grant.** The repository has no `LICENSE` file. Add one before distributing Nova Explorer.
 
 <div align="center">
 
-<br />
-
-**Made with ❤️ for a better desktop experience.**
+### Give Nova Explorer a ⭐ if it saved your Desktop!
 
 </div>
