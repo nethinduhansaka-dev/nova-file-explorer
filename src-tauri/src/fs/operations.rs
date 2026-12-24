@@ -460,6 +460,14 @@ pub fn execute_copy_or_move(
                         if src.is_dir() {
                             fs::remove_dir_all(&src).map_err(Into::into)
                         } else {
+                            let src_len = fs::metadata(&src)?.len();
+                            let dst_len = fs::metadata(&target)?.len();
+                            if src_len != dst_len {
+                                let _ = fs::remove_file(&target);
+                                return Err(NovaError::Platform(format!(
+                                    "Copy verification failed (expected {src_len} bytes, got {dst_len} bytes)"
+                                )));
+                            }
                             fs::remove_file(&src).map_err(Into::into)
                         }
                     })

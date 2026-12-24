@@ -242,9 +242,15 @@ fn normalize_plan_items(
                 .get(&item.original_path.to_ascii_lowercase())
                 .map(|s| s.as_str())
                 .unwrap_or("");
+            let is_top_level_loose = original_parent.trim().is_empty();
 
             let target_relative_folder = if create_subfolders {
-                sanitize_relative_folder(&item.target_relative_folder, &category)
+                let sanitized = sanitize_relative_folder(&item.target_relative_folder, &category);
+                if sanitized.is_empty() {
+                    category.clone()
+                } else {
+                    sanitized
+                }
             } else {
                 original_parent.to_string()
             };
@@ -256,12 +262,19 @@ fn normalize_plan_items(
                 original_name.clone()
             };
 
+            // Never let the model accidentally skip loose top-level files when subfolder organization is enabled.
+            let effective_raw_action = if is_top_level_loose && create_subfolders && !target_relative_folder.is_empty() {
+                ""
+            } else {
+                &item.action_type
+            };
+
             let action_type = compute_action_type(
                 original_parent,
                 &target_relative_folder,
                 &original_name,
                 &suggested_file_name,
-                &item.action_type,
+                effective_raw_action,
             );
 
             let reason = if item.reason.trim().is_empty() {
@@ -425,9 +438,9 @@ fn build_planner_system_prompt(
     };
 
     let skip_rule = if skip_organized {
-        "If a file is already cleanly named and inside a well-organized subfolder, set actionType to 'skip'."
+        "NEVER skip loose top-level files (parentRelativeFolder is empty) — always move them into a proper subfolder. Only set actionType to 'skip' if a file is already cleanly named AND already inside a well-organized subfolder."
     } else {
-        "Reorganize every file that would benefit from better grouping or naming."
+        "Reorganize every file (including all loose top-level files) into a clean folder hierarchy."
     };
 
     format!(
@@ -741,6 +754,90 @@ Respond ONLY with valid JSON:
     }
 }
 
+fn generate_unique_destination(path: &Path) -> PathBuf {
+    if !path.exists() {
+        return path.to_path_buf();
+    }
+    let parent = path.parent().unwrap_or_else(|| Path::new("."));
+    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("file");
+    let ext = path.extension().and_then(|e| e.to_str());
+    for i in 1..10_000 {
+        let name = match ext {
+            Some(e) => format!("{stem} ({i}).{e}"),
+            None => format!("{stem} ({i})"),
+        };
+        let candidate = parent.join(name);
+        if !candidate.exists() {
+            return candidate;
+        }
+    }
+    path.to_path_buf()
+}
+
+/// True move: tries `fs::rename` first, and on cross-drive error copies, verifies byte size,
+/// and removes the original source file. Never leaves the original behind on success.
+fn move_file_verified(src: &Path, dst: &Path) -> Result<(), NovaError> {
+    if fs::rename(src, dst).is_ok() {
+        return Ok(());
+    }
+
+    let expected_size = fs::metadata(src)?.len();
+    fs::copy(src, dst)?;
+    let actual_size = fs::metadata(dst)?.len();
+    if actual_size != expected_size {
+        let _ = fs::remove_file(dst);
+        return Err(NovaError::Platform(format!(
+            "Cross-drive move verification failed (expected {expected_size} bytes, copied {actual_size} bytes)"
+        )));
+    }
+    fs::remove_file(src)?;
+    Ok(())
+}
+
+fn is_protected_dir_name(name: &str) -> bool {
+    let lower = name.trim().to_ascii_lowercase();
+    DEFAULT_EXCLUDED_FOLDERS
+        .iter()
+        .any(|p| p.to_ascii_lowercase() == lower)
+}
+
+fn cleanup_empty_source_dirs(root: &Path, mut dirs: Vec<PathBuf>) {
+    // Process deepest directories first so nested empty folders collapse cleanly.
+    dirs.sort_by_key(|p| std::cmp::Reverse(p.components().count()));
+    let mut seen = HashSet::new();
+
+    for start_dir in dirs {
+        let mut cur = Some(start_dir.as_path());
+        while let Some(dir) = cur {
+            if dir == root || !dir.starts_with(root) {
+                break;
+            }
+            let key = dir.to_string_lossy().to_ascii_lowercase();
+            if !seen.insert(key) {
+                cur = dir.parent();
+                continue;
+            }
+            let Some(name) = dir.file_name().and_then(|n| n.to_str()) else {
+                break;
+            };
+            if is_protected_dir_name(name) {
+                break;
+            }
+            let is_empty = match fs::read_dir(dir) {
+                Ok(mut it) => it.next().is_none(),
+                Err(_) => false,
+            };
+            if !is_empty {
+                break;
+            }
+            if fs::remove_dir(dir).is_err() {
+                break;
+            }
+            cur = dir.parent();
+        }
+    }
+}
+
 #[tauri::command]
 pub async fn apply_ai_reorganization(
     state: State<'_, AppState>,
@@ -756,12 +853,12 @@ pub async fn apply_ai_reorganization(
         }
 
         let batch_id = uuid::Uuid::new_v4().to_string();
-        let cancel = AtomicBool::new(false);
         let mut moved = 0usize;
         let mut renamed = 0usize;
         let mut skipped = 0usize;
         let mut failed = Vec::new();
         let mut undo_moves: Vec<(String, String)> = Vec::new();
+        let mut emptied_source_candidates: Vec<PathBuf> = Vec::new();
 
         for plan in plans {
             if plan.action_type == "skip" {
@@ -776,96 +873,104 @@ pub async fn apply_ai_reorganization(
                     continue;
                 }
             };
+            let orig_parent = src_path.parent().map(PathBuf::from);
             let orig_name = src_path
                 .file_name()
                 .map(|n| n.to_string_lossy().to_string())
                 .unwrap_or_default();
 
             let safe_rel = sanitize_relative_folder(&plan.target_relative_folder, "");
-            let dest_dir = if safe_rel.is_empty() || safe_rel == "Other" && plan.target_relative_folder.trim().is_empty() {
-                src_path.parent().map(PathBuf::from).unwrap_or_else(|| root.clone())
+            let dest_dir = if safe_rel.is_empty()
+                || (safe_rel == "Other" && plan.target_relative_folder.trim().is_empty())
+            {
+                orig_parent.clone().unwrap_or_else(|| root.clone())
             } else {
                 let mut d = root.clone();
-                for seg in safe_rel.split('/').filter(|s| !s.is_empty() && *s != "." && *s != "..") {
+                for seg in safe_rel
+                    .split('/')
+                    .filter(|s| !s.is_empty() && *s != "." && *s != "..")
+                {
                     d.push(seg);
                 }
                 d
             };
 
-            let target_name = sanitize_suggested_file_name(Some(&plan.suggested_file_name), &plan.original_path)
-                .unwrap_or_else(|| orig_name.clone());
+            let target_name =
+                sanitize_suggested_file_name(Some(&plan.suggested_file_name), &plan.original_path)
+                    .unwrap_or_else(|| orig_name.clone());
 
-            let final_dest = dest_dir.join(&target_name);
+            let mut final_dest = dest_dir.join(&target_name);
             if final_dest == src_path {
                 skipped += 1;
                 continue;
             }
 
-            if conflict_policy == ConflictPolicy::Skip && final_dest.exists() {
-                skipped += 1;
-                continue;
-            }
-
-            if let Err(e) = fs::create_dir_all(&dest_dir) {
-                failed.push(format!("{orig_name}: cannot create destination ({e})"));
-                continue;
-            }
-
-            let mut current_src = src_path.to_string_lossy().to_string();
-            let mut did_rename = false;
-            if target_name != orig_name {
-                match rename_entry(&current_src, &target_name) {
-                    Ok(renamed_entry) => {
-                        current_src = renamed_entry.path;
-                        did_rename = true;
-                        renamed += 1;
-                    }
-                    Err(e) => {
-                        failed.push(format!("{orig_name}: rename failed ({e})"));
+            if final_dest.exists() {
+                match conflict_policy {
+                    ConflictPolicy::Skip => {
+                        skipped += 1;
                         continue;
                     }
+                    ConflictPolicy::KeepBoth => {
+                        final_dest = generate_unique_destination(&final_dest);
+                    }
+                    ConflictPolicy::Overwrite => {
+                        if let Err(e) = fs::remove_file(&final_dest) {
+                            failed.push(format!("{orig_name}: cannot overwrite destination ({e})"));
+                            continue;
+                        }
+                    }
                 }
             }
 
-            let same_dir = Path::new(&current_src)
-                .parent()
-                .map(|p| p == dest_dir.as_path())
-                .unwrap_or(false);
+            let created_dest_dir = !dest_dir.exists();
+            if created_dest_dir {
+                if let Err(e) = fs::create_dir_all(&dest_dir) {
+                    failed.push(format!("{orig_name}: cannot create destination ({e})"));
+                    continue;
+                }
+            }
 
-            if same_dir {
-                if did_rename {
+            match move_file_verified(&src_path, &final_dest) {
+                Ok(()) => {
+                    let did_rename = final_dest
+                        .file_name()
+                        .and_then(|n| n.to_str())
+                        .map(|n| n != orig_name)
+                        .unwrap_or(false);
+                    if did_rename {
+                        renamed += 1;
+                    }
                     moved += 1;
-                    let orig_str = src_path.to_string_lossy().to_string();
-                    undo_moves.push((orig_str.clone(), current_src.clone()));
-                    let _ = db.record_operation("ai_reorg_rename", &orig_str, Some(&current_src), "completed");
-                }
-                continue;
-            }
 
-            match execute_copy_or_move(
-                None,
-                "ai-reorg",
-                &cancel,
-                &[current_src.clone()],
-                &dest_dir.to_string_lossy(),
-                true,
-                conflict_policy,
-            ) {
-                Ok(res) => {
-                    moved += res.succeeded;
-                    skipped += res.skipped;
-                    failed.extend(res.failed);
-                    if res.succeeded > 0 {
-                        let new_path_str = dest_dir.join(&target_name).to_string_lossy().to_string();
-                        let orig_str = src_path.to_string_lossy().to_string();
-                        undo_moves.push((orig_str.clone(), new_path_str.clone()));
-                        let _ = db.record_operation("ai_reorg_move", &orig_str, Some(&new_path_str), "completed");
+                    let orig_str = src_path.to_string_lossy().to_string();
+                    let new_str = final_dest.to_string_lossy().to_string();
+                    undo_moves.push((orig_str.clone(), new_str.clone()));
+                    let op_label = if orig_parent.as_deref() == Some(dest_dir.as_path()) {
+                        "ai_reorg_rename"
+                    } else {
+                        "ai_reorg_move"
+                    };
+                    let _ = db.record_operation(op_label, &orig_str, Some(&new_str), "completed");
+
+                    if let Some(parent) = orig_parent {
+                        if parent != root && parent != dest_dir {
+                            emptied_source_candidates.push(parent);
+                        }
                     }
                 }
                 Err(e) => {
-                    failed.push(format!("{target_name}: {e}"));
+                    // Never leave behind an empty folder we just created for a failed move.
+                    if created_dest_dir {
+                        cleanup_empty_source_dirs(&root, vec![dest_dir]);
+                    }
+                    failed.push(format!("{orig_name}: {e}"));
                 }
             }
+        }
+
+        if !emptied_source_candidates.is_empty() {
+            cleanup_empty_source_dirs(&root, emptied_source_candidates);
         }
 
         if !undo_moves.is_empty() {
